@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taxonomia — Papel &amp; Companhia (com Drag and Drop)</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&amp;family=DM+Sans:wght@300;400;500&amp;display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0f1a;
+  --bg2: #111827;
+  --bg3: #1a2235;
+  --border: rgba(255,255,255,0.07);
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --d1: #f43f5e;
+  --d2: #3b82f6;
+  --d3: #10b981;
+  --d4: #f59e0b;
+  --d5: #a855f7;
+  --d6: #06b6d4;
+  --d7: #f97316;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* HEADER */
+.header {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; color: #fff; }
+.logo span { color: var(--d4); }
+
+.stats-bar {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+.stat { text-align: center; }
+.stat-num { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; color: #fff; line-height: 1; }
+.stat-num.done { color: #10b981; }
+.stat-label { font-size: 10px; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: .06em; }
+
+.progress-wrap { display: flex; align-items: center; gap: 10px; }
+.progress-bar { width: 160px; height: 6px; background: rgba(255,255,255,.08); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #10b981, #06b6d4); border-radius: 3px; transition: width .4s ease; }
+.progress-pct { font-size: 13px; font-weight: 600; color: #10b981; min-width: 36px; }
+
+.header-actions { display: flex; gap: 8px; }
+.btn { padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; font-family: 'DM Sans', sans-serif; }
+.btn-ghost { background: rgba(255,255,255,.06); color: #94a3b8; border: 1px solid var(--border); }
+.btn-ghost:hover { background: rgba(255,255,255,.1); color: #fff; }
+.btn-primary { background: var(--d4); color: #000; }
+.btn-primary:hover { filter: brightness(1.1); }
+
+/* LAYOUT */
+.layout { display: flex; flex: 1; }
+
+/* SIDEBAR */
+.sidebar {
+  width: 260px;
+  min-width: 260px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  padding: 16px 0;
+  position: sticky;
+  top: 61px;
+  height: calc(100vh - 61px);
+  overflow-y: auto;
+}
+
+.sidebar-title { font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: 0 16px 10px; }
+
+.dept-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  color: #94a3b8;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  transition: all .15s;
+  border-left: 3px solid transparent;
+}
+
+.dept-btn:hover { background: rgba(255,255,255,.04); color: #e2e8f0; }
+.dept-btn.active { background: rgba(255,255,255,.06); color: #fff; border-left-color: var(--accent); }
+
+.dept-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--accent); }
+.dept-name { flex: 1; font-weight: 500; }
+.dept-progress { font-size: 11px; color: var(--muted); }
+.dept-progress.full { color: #10b981; }
+
+.sidebar-divider { height: 1px; background: var(--border); margin: 8px 16px; }
+
+.sidebar-filter { padding: 8px 16px; }
+.search-input {
+  width: 100%;
+  background: rgba(255,255,255,.05);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #e2e8f0;
+  font-size: 12px;
+  font-family: 'DM Sans', sans-serif;
+  outline: none;
+}
+.search-input:focus { border-color: rgba(255,255,255,.2); background: rgba(255,255,255,.08); }
+.search-input::placeholder { color: var(--muted); }
+
+.filter-group { padding: 8px 16px 4px; }
+.filter-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+.filter-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+.filter-pill {
+  padding: 3px 8px;
+  border-radius: 100px;
+  font-size: 11px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.04);
+  color: #94a3b8;
+  transition: all .15s;
+}
+.filter-pill:hover, .filter-pill.active { border-color: var(--d4); color: var(--d4); background: rgba(245,158,11,.08); }
+
+/* MAIN */
+.main { flex: 1; padding: 24px; overflow-y: auto; }
+
+.dept-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dept-icon {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+  background: rgba(255,255,255,.06);
+}
+
+.dept-info h1 { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; color: #fff; }
+.dept-info p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+.dept-stats { margin-left: auto; display: flex; gap: 16px; }
+.dstat { text-align: right; }
+.dstat-num { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; }
+.dstat-label { font-size: 11px; color: var(--muted); }
+
+.dept-progress-bar {
+  height: 4px;
+  background: rgba(255,255,255,.06);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 8px;
+  width: 120px;
+}
+.dept-progress-fill { height: 100%; border-radius: 2px; transition: width .4s; }
+
+/* SUBCATEGORY GRID */
+.subcat-grid { display: flex; flex-direction: column; gap: 14px; }
+
+.subcat-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.subcat-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  background: rgba(255,255,255,.02);
+  border-bottom: 1px solid var(--border);
+  user-select: none;
+  transition: all 0.2s ease;
+}
+
+.subcat-header:hover { background: rgba(255,255,255,.04); }
+
+.subcat-header.drag-over {
+  background: rgba(16,185,129,0.2);
+  border-bottom-color: #10b981;
+  box-shadow: inset 0 0 0 2px rgba(16,185,129,0.5);
+}
+
+.subcat-accent { width: 4px; height: 32px; border-radius: 2px; flex-shrink: 0; }
+.subcat-name { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 600; color: #f1f5f9; flex: 1; }
+.subcat-count { font-size: 12px; color: var(--muted); }
+.subcat-done-count { font-size: 12px; color: #10b981; margin-left: 4px; }
+
+.subcat-mini-progress { width: 80px; height: 4px; background: rgba(255,255,255,.06); border-radius: 2px; overflow: hidden; }
+.subcat-mini-fill { height: 100%; border-radius: 2px; transition: width .3s; }
+
+.subcat-toggle { color: var(--muted); font-size: 11px; transition: transform .2s; }
+.subcat-card.collapsed .subcat-toggle { transform: rotate(-90deg); }
+
+.items-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 14px 16px;
+  min-height: 60px;
+}
+
+.subcat-card.collapsed .items-grid { display: none; }
+
+/* ITEM CHIP */
+.item-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.03);
+  cursor: grab;
+  transition: all .15s;
+  user-select: none;
+  max-width: 220px;
+}
+
+.item-chip:active { cursor: grabbing; }
+
+.item-chip.dragging {
+  opacity: 0.4;
+  cursor: grabbing;
+  border-color: var(--d4);
+  background: rgba(245,158,11,0.2);
+}
+
+.item-chip:hover { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.14); }
+
+.item-chip.done {
+  background: rgba(16,185,129,.08);
+  border-color: rgba(16,185,129,.25);
+}
+
+.item-chip.done .item-name { color: #6ee7b7; }
+.item-chip.done .check-box { background: #10b981; border-color: #10b981; }
+.item-chip.done .check-box::after { opacity: 1; }
+
+.item-chip.move-needed {
+  border-color: rgba(239,68,68,.3);
+  background: rgba(239,68,68,.05);
+}
+
+.item-chip.move-needed .item-name { color: #fca5a5; }
+
+.check-box {
+  width: 16px; height: 16px;
+  border-radius: 4px;
+  border: 1.5px solid rgba(255,255,255,.2);
+  flex-shrink: 0;
+  position: relative;
+  transition: all .15s;
+}
+
+.check-box::after {
+  content: '';
+  position: absolute;
+  top: 2px; left: 5px;
+  width: 4px; height: 7px;
+  border: 2px solid #fff;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg);
+  opacity: 0;
+  transition: opacity .15s;
+}
+
+.item-name {
+  font-size: 12px;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color .15s;
+}
+
+.item-id { font-size: 10px; color: #475569; }
+
+.origin-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.move-badge {
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 100px;
+  background: rgba(239,68,68,.15);
+  color: #f87171;
+  border: 1px solid rgba(239,68,68,.25);
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: #10b981;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: transform .3s cubic-bezier(.16,1,.3,1);
+  z-index: 999;
+  pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* EMPTY STATE */
+.empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+.empty-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-text { font-size: 14px; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 2px; }
+
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .stats-bar { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">papel <span>&amp;</span> cia <span style="font-size:11px;font-weight:400;color:#475569;margin-left:8px">Taxonomia (Drag & Drop)</span></div>
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-num" id="total-cats">445</div>
+      <div class="stat-label">Categorias</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num done" id="done-cats">1</div>
+      <div class="stat-label">Criadas</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="global-bar" style="width:0%"></div></div>
+      <div class="progress-pct" id="global-pct">0%</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-ghost" onclick="resetAll()">Reiniciar</button>
+    <button class="btn btn-primary" onclick="downloadPage()">⬇ Salvar HTML</button>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="sidebar-filter">
+      <input class="search-input" type="text" placeholder="Buscar categoria..." id="search-input" oninput="filterItems(this.value)">
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Filtrar</div>
+      <div class="filter-btns">
+        <div class="filter-pill active" onclick="setFilter('all',this)">Todos</div>
+        <div class="filter-pill" onclick="setFilter('pending',this)">Pendentes</div>
+        <div class="filter-pill" onclick="setFilter('done',this)">Criados</div>
+        <div class="filter-pill" onclick="setFilter('move',this)">⚠ Mover</div>
+      </div>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-title">Departamentos</div>
+    <div id="dept-nav"></div>
+  </div>
+
+  <div class="main" id="main-content"></div>
+</div>
+
+<div class="toast" id="toast">✓ Categoria marcada como criada!</div>
+
+<script>
+// ==================== DATA ====================
+const DEPTS = [
+  {
+    id: 1, name: 'Escritório & Papelaria', icon: '📎', color: '#f43f5e',
+    trayIds: [123, 195],
+    desc: 'Unificação de Papelaria (123) + Escritório (195)',
+    subcats: [
+      { name: 'Canetas & Escrita', items: [
+        {id:343,name:'Caneta Esferográfica',origin:195},{id:273,name:'Caneta Hidrográfica',origin:123},
+        {id:247,name:'Lápis Preto',origin:123},{id:237,name:'Lápis Dermatográfico',origin:123},
+        {id:227,name:'Lápis de Cor',origin:123},{id:1180,name:'Lápis Carpinteiro',origin:123},
+        {id:1184,name:'Lápis Borracha',origin:123},{id:267,name:'Apontador',origin:123},
+        {id:265,name:'Apagador',origin:123},{id:197,name:'Borracha',origin:123},
+        {id:199,name:'Régua',origin:123},{id:205,name:'Compasso',origin:123},
+        {id:'N',name:'Lapiseira',origin:691,new:true},{id:'N',name:'Grafite',origin:691,new:true},
+        {id:'N',name:'Caneta Nankin',origin:691,new:true},{id:'N',name:'Caneta Lumicolor',origin:691,new:true},
+        {id:'N',name:'Pincel Atômico',origin:691,new:true},{id:'N',name:'Pincel Quadro Branco',origin:691,new:true},
+        {id:'N',name:'Caneta CD/DVD',origin:691,new:true},{id:'N',name:'Caneta Retrográfica',origin:691,new:true},
+        {id:'N',name:'Caneta p/ Tecido',origin:691,new:true},{id:'N',name:'Corretivo',origin:691,new:true},
+        {id:'N',name:'Caneta Brush Pen',origin:691,new:true},{id:859,name:'Corretivo',origin:691},
+        {id:983,name:'Caneta Hidrocor',origin:981},
+      ]},
+      { name: 'Papéis & Impressão', items: [
+        {id:453,name:'Papel Sulfite',origin:195},{id:373,name:'Papel Plotter',origin:195},
+        {id:281,name:'Papel Escolar',origin:123},{id:1026,name:'Papel Sulfite 180g',origin:123},
+        {id:229,name:'Papel Milimetrado',origin:123},{id:271,name:'Papel Canson',origin:123},
+        {id:1082,name:'Papel Color Plus',origin:123},{id:969,name:'Papel Seda',origin:123},
+        {id:231,name:'Papel Criativo',origin:123},{id:1094,name:'Papel Casca de Ovo',origin:123},
+        {id:'N',name:'Papel Vergê',origin:691,new:true},{id:'N',name:'Papel Fotográfico',origin:691,new:true},
+        {id:'N',name:'Papel Contact',origin:691,new:true},{id:'N',name:'Papel Linho',origin:691,new:true},
+        {id:'N',name:'Papel Opaline',origin:691,new:true},{id:'N',name:'Papel Vegetal',origin:691,new:true},
+        {id:'N',name:'Papel Almaço',origin:691,new:true},{id:'N',name:'Papel Textura',origin:691,new:true},
+        {id:'N',name:'Papel Couché',origin:691,new:true},{id:'N',name:'Envelope',origin:691,new:true},
+        {id:1104,name:'Papel Layout',origin:981},{id:1114,name:'Papel Carmin',origin:981},
+      ]},
+      { name: 'Pastas & Arquivamento', items: [
+        {id:395,name:'Pasta AZ',origin:195},{id:399,name:'Pasta Polionda',origin:195},
+        {id:393,name:'Pasta Suspensa',origin:195},{id:349,name:'Pasta Sanfona',origin:195},
+        {id:435,name:'Pasta Elástico',origin:195},{id:437,name:'Pasta em L',origin:195},
+        {id:449,name:'Pasta Grampo',origin:195},{id:367,name:'Pasta Relatório',origin:195},
+        {id:347,name:'Pasta Catálogo',origin:195},{id:439,name:'Pasta Plastificada',origin:195},
+        {id:339,name:'Arquivo Morto',origin:195},{id:447,name:'Arquivo Maleta',origin:195},
+        {id:451,name:'Arquivo Organizador',origin:195},{id:357,name:'Fichário',origin:195},
+        {id:1040,name:'Fichário de Mesa',origin:195},{id:421,name:'Índice Fichário',origin:195},
+        {id:331,name:'Bibliocanto',origin:195},{id:397,name:'Porta Revista',origin:195},
+        {id:1150,name:'Malote',origin:195},{id:455,name:'Suporte para Pastas',origin:195},
+        {id:'N',name:'Pasta 02 Orelhas',origin:691,new:true},{id:'N',name:'Pasta Arquivo Interna',origin:691,new:true},
+        {id:'N',name:'Maleta Polionda',origin:691,new:true},{id:'N',name:'Parafuso Pasta',origin:691,new:true},
+        {id:1042,name:'Fichário e Pasta Escolar',origin:981},
+      ]},
+      { name: 'Organização de Mesa', items: [
+        {id:311,name:'Grampeador',origin:195},{id:387,name:'Grampo Grampeador',origin:195},
+        {id:389,name:'Grampo Trilho',origin:195},{id:307,name:'Extrator de Grampo',origin:195},
+        {id:315,name:'Perfurador',origin:195},{id:297,name:'Clips',origin:195},
+        {id:299,name:'Colchetes',origin:195},{id:317,name:'Alfinetes',origin:195},
+        {id:319,name:'Prendedor de Papel',origin:195},{id:407,name:'Organizador de Mesa',origin:195},
+        {id:443,name:'Porta Lápis',origin:195},{id:345,name:'Caixa Correspondência',origin:195},
+        {id:353,name:'Caixa Organizadora',origin:195},{id:329,name:'Lixeira',origin:195},
+        {id:409,name:'Bloco Recado',origin:195},{id:333,name:'Calculadora',origin:195},
+        {id:275,name:'Caderno',origin:123},{id:'N',name:'Agenda',origin:691,new:true},
+        {id:'N',name:'Bloco Rascunho',origin:691,new:true},{id:'N',name:'Bloco Pautado',origin:691,new:true},
+        {id:'N',name:'Bloco Post-it',origin:691,new:true},{id:'N',name:'Caderneta',origin:691,new:true},
+        {id:'N',name:'Elástico de Dinheiro',origin:691,new:true},{id:'N',name:'Prancheta',origin:691,new:true},
+        {id:1186,name:'Bloco Autoadesivo',origin:123},{id:1182,name:'Bloco Adesivo Post-it',origin:123},
+        {id:'N',name:'Álbum de Fotos',origin:691,new:true},{id:'N',name:'Cadeado',origin:691,new:true},
+        {id:'N',name:'Abraçadeira',origin:691,new:true},
+      ]},
+      { name: 'Etiquetas & Formulários', items: [
+        {id:383,name:'Etiqueta Laser',origin:195},{id:381,name:'Etiqueta Formulário',origin:195},
+        {id:385,name:'Etiqueta de Preço',origin:195},{id:391,name:'Bobina PDV e Térmica',origin:195},
+        {id:379,name:'Aparelho Rotulador',origin:195},{id:377,name:'Fita Rotulador',origin:195},
+        {id:355,name:'Ribbon',origin:195},{id:413,name:'Formulário Contínuo',origin:195},
+        {id:415,name:'Formulário Pagamento',origin:195},{id:313,name:'Livro Fiscal',origin:195},
+        {id:309,name:'Fichas',origin:195},{id:847,name:'Saco Plástico Danfe',origin:195},
+        {id:975,name:'Etiqueta Couché',origin:123},{id:1058,name:'Etiqueta Térmica',origin:123},
+        {id:1015,name:'Etiqueta Lacre Segurança',origin:123},{id:1160,name:'Aplicador Tag Roupa',origin:123},
+        {id:'N',name:'Etiqueta Cartela',origin:691,new:true},{id:'N',name:'Bobina Senha Numerada',origin:691,new:true},
+      ]},
+      { name: 'Carimbos & Identificação', items: [
+        {id:295,name:'Carimbo',origin:195},{id:351,name:'Almofada Carimbo',origin:195},
+        {id:361,name:'Porta Carimbo',origin:195},{id:365,name:'Tinta de Carimbo',origin:195},
+        {id:1176,name:'Tintas (Carimbo)',origin:195},{id:293,name:'Carbono',origin:195},
+        {id:419,name:'Cartão Visita',origin:195},{id:323,name:'Crachá',origin:195},
+        {id:457,name:'Pulseira Identificação',origin:195},{id:327,name:'Lacre',origin:195},
+        {id:321,name:'Carteira PVC',origin:195},{id:417,name:'Porta Moeda',origin:195},
+      ]},
+      { name: 'Encadernação & Plastificação', items: [
+        {id:371,name:'Capa Encadernação',origin:195},{id:301,name:'Espiral Encadernação',origin:195},
+        {id:427,name:'Refil Plastificação',origin:195},{id:403,name:'Guilhotina',origin:195},
+        {id:405,name:'Refiladeira',origin:195},
+      ]},
+      { name: 'Comunicação Visual', items: [
+        {id:363,name:'Quadro Multiuso Aviso',origin:195},{id:429,name:'Quadro',origin:195},
+        {id:341,name:'Quadro Chaves',origin:195},{id:401,name:'Tela de Projeção',origin:195},
+        {id:375,name:'Expositor Acrílico',origin:195},{id:215,name:'Indicador de Aula',origin:123},
+        {id:'N',name:'Placa Indicativa',origin:691,new:true},{id:'N',name:'Porta Quadro',origin:691,new:true},
+        {id:'N',name:'Guias',origin:691,new:true},{id:'N',name:'Ímã Magnético',origin:691,new:true},
+        {id:1092,name:'Esquadro',origin:981},
+      ]},
+      { name: 'Arte & Criatividade', items: [
+        {id:243,name:'Tinta Guache',origin:123},{id:245,name:'Tinta Nankin',origin:123},
+        {id:1052,name:'Tinta de Tecido',origin:123},{id:1054,name:'Tinta Artesanato',origin:123},
+        {id:927,name:'Aquarela',origin:123},{id:1110,name:'Anilina',origin:123},
+        {id:235,name:'Pintura Facial',origin:123},{id:223,name:'Pincel',origin:123},
+        {id:211,name:'Glitter e Brocal',origin:123},{id:251,name:'Lantejoulas',origin:123},
+        {id:201,name:'Giz de Cera',origin:123},{id:203,name:'Giz Escolar',origin:123},
+        {id:263,name:'Giz Líquido',origin:123},{id:249,name:'Placa de EVA',origin:123},
+        {id:259,name:'Furador de EVA',origin:123},{id:239,name:'Argila',origin:123},
+        {id:209,name:'Massa de Modelar',origin:123},{id:213,name:'Tecido TNT',origin:123},
+        {id:225,name:'Avental Infantil',origin:123},{id:277,name:'Cola',origin:123},
+        {id:1192,name:'Refil de Cola Quente',origin:123},{id:1162,name:'Base de Corte',origin:123},
+        {id:'N',name:'Pistola Cola Quente',origin:691,new:true},{id:'N',name:'Tela de Pintura',origin:691,new:true},
+        {id:'N',name:'Carvão Vegetal',origin:691,new:true},{id:'N',name:'Barbante',origin:691,new:true},
+        {id:'N',name:'Bexiga',origin:691,new:true},{id:985,name:'Bola de Isopor',origin:981},
+        {id:1044,name:'Areia Mágica',origin:981},
+      ]},
+      { name: 'Linha Escolar', items: [
+        {id:255,name:'Mochila',origin:123},{id:257,name:'Penal e Estojos',origin:123},
+        {id:261,name:'Livro Infantil',origin:123},{id:207,name:'Dicionário',origin:123},
+        {id:253,name:'Bússola',origin:123},{id:219,name:'Lupa',origin:123},
+        {id:221,name:'Brinquedo / Jogos',origin:123},{id:1096,name:'Bola Anti-Stress',origin:123},
+        {id:'N',name:'Alfabeto Móvel',origin:691,new:true},{id:'N',name:'Caixa CD/DVD',origin:691,new:true},
+        {id:'N',name:'Transparência',origin:691,new:true},{id:'N',name:'Anti-Impacto',origin:691,new:true},
+        {id:'N',name:'Termômetro',origin:691,new:true},{id:1019,name:'Brinquedos Educativos',origin:981},
+      ]},
+      { name: 'Fitas & Adesivos', items: [
+        {id:337,name:'Fita Adesiva',origin:195},{id:929,name:'Fita Isolante',origin:123},
+        {id:1164,name:'Fita Veda Rosca',origin:123},{id:1166,name:'Fita Métrica',origin:123},
+        {id:'N',name:'Tesoura',origin:691,new:true},{id:'N',name:'Estilete',origin:691,new:true},
+      ]},
+    ]
+  },
+  {
+    id: 2, name: 'Informática & Tecnologia', icon: '💻', color: '#3b82f6',
+    trayIds: [461, 587],
+    desc: 'Informática (461) + Ergonomia (587)',
+    subcats: [
+      { name: 'Periféricos & Computadores', items: [
+        {id:595,name:'Teclado',origin:461},{id:597,name:'Mouse',origin:461},
+        {id:603,name:'Webcam',origin:461},{id:629,name:'Microfone',origin:461},
+        {id:619,name:'Fone de Ouvido',origin:461},{id:599,name:'Caixa de Som',origin:461},
+        {id:861,name:'Ring Light',origin:461},{id:617,name:'Apresentador Multimídia',origin:461},
+        {id:667,name:'Notebook',origin:461},{id:21,name:'Tablet',origin:461},
+        {id:635,name:'Monitor',origin:461},{id:669,name:'Smartphone',origin:461},
+      ]},
+      { name: 'Impressão & Suprimentos', items: [
+        {id:623,name:'Toner',origin:461},{id:631,name:'Cartucho',origin:461},
+        {id:639,name:'Fita Impressora',origin:461},{id:651,name:'Impressora',origin:461},
+        {id:1036,name:'Filamento Impressora 3D',origin:461},
+        {id:'N',name:'Mídia CD/DVD',origin:461,new:true},
+      ]},
+      { name: 'Armazenamento & Mídia', items: [
+        {id:605,name:'Pen Drive',origin:461},{id:665,name:'Cartão Memória',origin:461},
+        {id:645,name:'HD',origin:461},{id:643,name:'Pente Memória',origin:461},
+        {id:591,name:'Mídia CD/DVD',origin:461},{id:615,name:'Fitas p/ Backup',origin:461},
+        {id:'N',name:'Caixa CD/DVD',origin:691,new:true,move:true},
+        {id:'N',name:'Porta CD/Disquete',origin:691,new:true,move:true},
+        {id:'N',name:'Fitas Cassete/VHS',origin:691,new:true,move:true},
+      ]},
+      { name: 'Redes & Conectividade', items: [
+        {id:621,name:'Roteador',origin:461},{id:661,name:'Switch',origin:461},
+        {id:641,name:'Hub',origin:461},{id:611,name:'Cabo',origin:461},
+        {id:997,name:'Cabo HDMI',origin:461},{id:1126,name:'Cabo de Rede',origin:461},
+        {id:613,name:'Conector RJ45/RJ11',origin:461},{id:637,name:'Placa de Rede',origin:461},
+        {id:655,name:'Adaptador',origin:461},{id:633,name:'Filtro de Linha',origin:461},
+        {id:663,name:'Estabilizador',origin:461},{id:1168,name:'Organizador Cabos Espiral',origin:461},
+        {id:921,name:'Adaptador Tomada',origin:461},
+      ]},
+      { name: 'Ergonomia Digital', items: [
+        {id:685,name:'Mouse Pad',origin:587},{id:673,name:'Apoio Teclado',origin:587},
+        {id:677,name:'Apoio Antebraço',origin:587},{id:675,name:'Apoio para os Pés',origin:587},
+        {id:683,name:'Apoio Pulso',origin:587},{id:679,name:'Suporte Monitor',origin:587},
+        {id:687,name:'Quebra Quina',origin:587},{id:627,name:'Suporte Notebook',origin:461},
+      ]},
+      { name: 'Componentes & Hardware', items: [
+        {id:1098,name:'Placa Mãe',origin:461},{id:1100,name:'Processador',origin:461},
+        {id:1102,name:'Coolers',origin:461},{id:1106,name:'Placa de Vídeo',origin:461},
+        {id:653,name:'Carregador',origin:461},{id:625,name:'Trava Segurança',origin:461},
+        {id:649,name:'Kit Limpeza',origin:461},
+      ]},
+    ]
+  },
+  {
+    id: 3, name: 'Limpeza & Higiene', icon: '🧹', color: '#10b981',
+    trayIds: [291, 9],
+    desc: 'Higiene/Limpeza (291) + Descartáveis (9)',
+    subcats: [
+      { name: 'Produtos de Limpeza', items: [
+        {id:477,name:'Desinfetante',origin:291},{id:959,name:'Desinfetante Concentrado',origin:291},
+        {id:919,name:'Água Sanitária',origin:291},{id:473,name:'Álcool',origin:291},
+        {id:481,name:'Limpa Vidros',origin:291},{id:485,name:'Limpador Multiuso',origin:291},
+        {id:499,name:'Limpeza Pesada',origin:291},{id:495,name:'Saponáceo Cremoso',origin:291},
+        {id:583,name:'Saponáceo',origin:291},{id:487,name:'Lustra Móveis',origin:291},
+        {id:1005,name:'Limpa Alumínio',origin:291},{id:537,name:'Cera Líquida',origin:291},
+        {id:523,name:'Anti Mofo',origin:291},{id:513,name:'Anti Ferrugem',origin:291},
+        {id:579,name:'Polidor Metais',origin:291},
+      ]},
+      { name: 'Higiene Pessoal', items: [
+        {id:521,name:'Sabonetes',origin:291},{id:527,name:'Cotonete',origin:291},
+        {id:531,name:'Algodão',origin:291},{id:533,name:'Absorvente',origin:291},
+        {id:549,name:'Desodorante',origin:291},{id:555,name:'Protetor Solar',origin:291},
+        {id:529,name:'Repelente',origin:291},{id:575,name:'Curativo',origin:291},
+        {id:1062,name:'Fio Dental',origin:291},{id:937,name:'Gel Fixador Cabelo',origin:291},
+        {id:'N',name:'Escova/Pente Cabelo',origin:123,new:true,move:true},
+      ]},
+      { name: 'Lavanderia', items: [
+        {id:507,name:'Sabão em Barra',origin:291},{id:585,name:'Sabão em Pó',origin:291},
+        {id:1136,name:'Sabão em Pasta',origin:291},{id:509,name:'Lava Roupas Líquido',origin:291},
+        {id:479,name:'Amaciante',origin:291},{id:1048,name:'Alvejante Roupas',origin:291},
+        {id:525,name:'Corda para Varal',origin:291},{id:503,name:'Grampo de Roupa',origin:291},
+        {id:1066,name:'Varal de Chão',origin:291},{id:557,name:'Cesto de Roupas',origin:291},
+      ]},
+      { name: 'Banheiro & Sanitário', items: [
+        {id:465,name:'Papel Higiênico',origin:291},{id:463,name:'Papel Toalha',origin:291},
+        {id:471,name:'Suporte Papel Higiênico',origin:291},{id:469,name:'Suporte Papel Toalha',origin:291},
+        {id:493,name:'Pedra Sanitária',origin:291},{id:511,name:'Tela Mictório',origin:291},
+        {id:561,name:'Saboneteira',origin:291},{id:539,name:'Lenço Descartável',origin:291},
+        {id:497,name:'Detergente Líquido',origin:291},{id:515,name:'Desentupidor',origin:291},
+      ]},
+      { name: 'Equipamentos de Limpeza', items: [
+        {id:543,name:'Rodo e Vassouras',origin:291},{id:1021,name:'Mop de Limpeza',origin:291},
+        {id:505,name:'Balde',origin:291},{id:501,name:'Espanador',origin:291},
+        {id:567,name:'Esponja',origin:291},{id:571,name:'Escova',origin:291},
+        {id:483,name:'Lã de Aço',origin:291},{id:1118,name:'Fibra de Limpeza',origin:291},
+        {id:1120,name:'Disco de Enceradeira',origin:291},{id:491,name:'Pá de Lixo',origin:291},
+        {id:559,name:'Borrifador',origin:291},{id:581,name:'Flanela',origin:291},
+        {id:475,name:'Pano de Limpeza',origin:291},{id:1032,name:'Disco de Limpeza',origin:291},
+      ]},
+      { name: 'EPIs & Descartáveis', items: [
+        {id:1007,name:'Luvas',origin:9},{id:117,name:'Máscara',origin:9},
+        {id:113,name:'Touca Descartável',origin:9},{id:121,name:'Jaleco',origin:9},
+        {id:115,name:'Protetor Facial',origin:9},{id:823,name:'Capa de Chuva',origin:9},
+        {id:111,name:'Sacos de Lixo',origin:9},{id:1134,name:'Avental/Jaleco Descartável',origin:291},
+        {id:995,name:'Propé',origin:291},
+      ]},
+      { name: 'Odorização & Ambiente', items: [
+        {id:489,name:'Odorizador de Ambiente',origin:291},{id:547,name:'Essência',origin:291},
+        {id:963,name:'Difusor Ambiente',origin:291},{id:999,name:'Fluido de Lareira',origin:291},
+        {id:517,name:'Inseticida',origin:291},{id:545,name:'Tapete Sanitizante',origin:291},
+        {id:573,name:'Coletor Cigarros',origin:291},{id:1084,name:'Regador de Plantas',origin:291},
+      ]},
+    ]
+  },
+  {
+    id: 4, name: 'Copa & Cozinha', icon: '☕', color: '#f59e0b',
+    trayIds: [7],
+    desc: 'Departamento Copa/Cozinha (7)',
+    subcats: [
+      { name: 'Café & Bebidas Quentes', items: [
+        {id:65,name:'Cafés',origin:7},{id:1060,name:'Café em Cápsulas',origin:7},
+        {id:17,name:'Chá Mate',origin:7},{id:13,name:'Cafeteira',origin:7},
+        {id:55,name:'Chaleira',origin:7},{id:923,name:'Filtro Café',origin:7},
+        {id:87,name:'Filtro Permanente Café',origin:7},{id:89,name:'Suporte Filtro de Café',origin:7},
+        {id:79,name:'Mexedor Plástico Café',origin:7},{id:75,name:'Bule Térmico',origin:7},
+        {id:1140,name:'Açúcar e Adoçantes',origin:7},{id:23,name:'Açucareiro',origin:7},
+        {id:'N',name:'Café em Pó',origin:7,new:true},{id:'N',name:'Café Solúvel',origin:7,new:true},
+      ]},
+      { name: 'Utensílios de Copa', items: [
+        {id:37,name:'Copo de Vidro',origin:7},{id:71,name:'Copo Térmico Inox',origin:7},
+        {id:965,name:'Xícara',origin:7},{id:933,name:'Jarra Água/Suco',origin:7},
+        {id:57,name:'Talheres',origin:7},{id:93,name:'Colher Inox',origin:7},
+        {id:95,name:'Garfo Inox',origin:7},{id:99,name:'Faqueiro Inox',origin:7},
+        {id:915,name:'Porta Talheres',origin:7},{id:25,name:'Bandeja',origin:7},
+        {id:43,name:'Porta Guardanapo',origin:7},{id:11,name:'Guardanapos',origin:7},
+        {id:989,name:'Copo e Dispenser',origin:7},{id:69,name:'Dispenser para Copos',origin:7},
+      ]},
+      { name: 'Garrafas & Termos', items: [
+        {id:15,name:'Garrafa Térmica',origin:7},{id:1009,name:'Garrafão Térmico',origin:7},
+        {id:1013,name:'Jarra Térmica',origin:7},{id:1072,name:'Garrafa Plástica',origin:7},
+        {id:91,name:'Ampola para Garrafa',origin:7},{id:45,name:'Suporte Garrafão de Água',origin:7},
+        {id:1011,name:'Bolsa Térmica',origin:123,move:true},
+      ]},
+      { name: 'Descartáveis de Copa', items: [
+        {id:31,name:'Pratos Descartável',origin:7},{id:39,name:'Canudo',origin:7},
+        {id:81,name:'Colher Descartável',origin:7},{id:101,name:'Garfo Descartável',origin:7},
+        {id:83,name:'Faca Descartável',origin:7},{id:29,name:'Lixeira para Copos',origin:7},
+        {id:11,name:'Guardanapos',origin:7},
+      ]},
+      { name: 'Cozinha & Alimentos', items: [
+        {id:47,name:'Papel Alumínio',origin:7},{id:1050,name:'Fósforo',origin:7},
+        {id:51,name:'Isqueiro',origin:7},{id:53,name:'Palitos de Picole',origin:7},
+        {id:993,name:'Palitos Diversos',origin:7},{id:105,name:'Palitos de Churrasco',origin:7},
+        {id:925,name:'Pazinha de Sorvete',origin:7},{id:27,name:'Tapete Silicone',origin:7},
+        {id:931,name:'Pano de Prato',origin:7},{id:1003,name:'Pote',origin:7},
+        {id:1001,name:'Bisnaga Condimentos',origin:7},{id:947,name:'Tábua de Corte',origin:7},
+        {id:1144,name:'Papel Manteiga',origin:7},
+      ]},
+    ]
+  },
+  {
+    id: 5, name: 'Embalagens', icon: '📦', color: '#a855f7',
+    trayIds: [891],
+    desc: 'Departamento Embalagem (891)',
+    subcats: [
+      { name: 'Sacos & Sacolas', items: [
+        {id:721,name:'Saco Plástico',origin:891},{id:869,name:'Sacolas',origin:891},
+        {id:49,name:'Sacos para Freezer',origin:891},{id:973,name:'Saco Zip Lock',origin:891},
+        {id:807,name:'Saco Redutor de Espaço',origin:891},
+        {id:'N',name:'Saco Redutor Espaço',origin:691,new:true},
+      ]},
+      { name: 'Filmes & Bobinas', items: [
+        {id:19,name:'Filme Stretch',origin:891},{id:797,name:'Bobina Embrulho',origin:891},
+        {id:805,name:'Bobina Plástico Picotado',origin:891},{id:217,name:'Plástico de Encapar',origin:891},
+        {id:657,name:'Filme PVC Stretch',origin:461,move:true},
+      ]},
+      { name: 'Embalagens para Presente', items: [
+        {id:269,name:'Embalagem Presente',origin:891},{id:733,name:'Fitilho para Presente',origin:891},
+        {id:901,name:'Fita Cetim',origin:891},
+      ]},
+      { name: 'Embalagens para Alimentos', items: [
+        {id:35,name:'Marmitex',origin:891},
+      ]},
+    ]
+  },
+  {
+    id: 6, name: 'Eletroeletrônicos', icon: '⚡', color: '#06b6d4',
+    trayIds: [109],
+    desc: 'Eletroeletrônicos (109)',
+    subcats: [
+      { name: 'Eletrodomésticos', items: [
+        {id:173,name:'Ventilador',origin:109},{id:161,name:'Bebedouro',origin:109},
+        {id:133,name:'Aquecedor',origin:109},{id:175,name:'Umidificador de Ar',origin:109},
+        {id:139,name:'Desumidificador',origin:109},{id:1064,name:'Climatizador de Ar',origin:109},
+        {id:125,name:'Forno Micro-ondas',origin:109},{id:127,name:'Batedeira',origin:109},
+        {id:129,name:'Aspirador de Pó',origin:109},{id:131,name:'Liquidificador',origin:109},
+        {id:149,name:'Sanduicheira',origin:109},{id:147,name:'Forno Elétrico',origin:109},
+        {id:159,name:'Ferro de Passar',origin:109},{id:163,name:'Fogão Elétrico',origin:109},
+        {id:1046,name:'Espremedor de Sucos',origin:109},
+      ]},
+      { name: 'AV & Apresentação', items: [
+        {id:135,name:'Projetor de Multimídia',origin:109},{id:171,name:'TV LED',origin:109},
+        {id:167,name:'Suporte Multimídia TV',origin:109},{id:153,name:'Rádio AM/FM/MP3',origin:109},
+        {id:189,name:'DVD',origin:109},{id:165,name:'Relógio',origin:109},
+      ]},
+      { name: 'Segurança & Automação', items: [
+        {id:185,name:'Cofre',origin:109},{id:137,name:'Fragmentadora',origin:109},
+        {id:181,name:'Duplicador',origin:109},{id:155,name:'Gaveta p/ Cédulas',origin:109},
+        {id:191,name:'Balança',origin:109},{id:169,name:'Câmera Digital',origin:109},
+      ]},
+      { name: 'Beleza & Pessoal', items: [
+        {id:143,name:'Secador de Cabelos',origin:109},{id:145,name:'Prancha Alisadora',origin:109},
+        {id:187,name:'Aparador de Pelos',origin:109},
+      ]},
+      { name: 'Telefonia', items: [
+        {id:177,name:'Telefone',origin:109},{id:1124,name:'Telefone s/Fio',origin:109},
+      ]},
+      { name: 'Pilhas & Energia', items: [
+        {id:1190,name:'Pilhas e Baterias',origin:109},{id:857,name:'Carregador Veicular',origin:109},
+        {id:1024,name:'Extensão Elétrica',origin:123,move:true},{id:1108,name:'Cronômetro',origin:123,move:true},
+      ]},
+    ]
+  },
+  {
+    id: 7, name: 'Móveis & Estrutura', icon: '🪑', color: '#f97316',
+    trayIds: [671],
+    desc: 'Departamento Móveis (671)',
+    subcats: [
+      { name: 'Mobiliário de Escritório', items: [
+        {id:693,name:'Cadeira',origin:671},{id:695,name:'Racks',origin:671},
+        {id:945,name:'Banqueta',origin:671},{id:949,name:'Cabide',origin:671},
+        {id:1078,name:'Pedestal com Bandeja',origin:671},
+        {id:241,name:'Tatame',origin:123,move:true},{id:1170,name:'Gaveteiro',origin:123,move:true},
+      ]},
+      { name: 'Armazenamento em Aço', items: [
+        {id:699,name:'Arquivo de Aço',origin:671},{id:701,name:'Estantes de Aço',origin:671},
+        {id:703,name:'Roupeiro de Aço',origin:671},
+      ]},
+      { name: 'Energia & Infraestrutura', items: [
+        {id:1088,name:'Fio de Energia',origin:671},
+      ]},
+    ]
+  },
+];
+
+// ==================== STATE ====================
+let state = {};
+let currentDept = 1;
+let currentFilter = 'all';
+let searchQuery = '';
+let dragSource = null;
+
+function getKey(deptId, subcatName, itemId, itemName) {
+  return `${deptId}_${subcatName}_${itemId}_${itemName}`.replace(/\s/g,'_');
+}
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('taxonomia_pc_drag_v1');
+    if (saved) state = JSON.parse(saved);
+  } catch(e) { state = {}; }
+}
+
+function saveState() {
+  try { localStorage.setItem('taxonomia_pc_drag_v1', JSON.stringify(state)); } catch(e) {}
+}
+
+function saveDeptsStructure() {
+  try { localStorage.setItem('taxonomia_depts_structure_v1', JSON.stringify(DEPTS)); } catch(e) {}
+}
+
+function loadDeptsStructure() {
+  try {
+    const saved = localStorage.getItem('taxonomia_depts_structure_v1');
+    if (saved) {
+      const loaded = JSON.parse(saved);
+      DEPTS.length = 0;
+      loaded.forEach(d => DEPTS.push(d));
+    }
+  } catch(e) {}
+}
+
+// ==================== COUNTS ====================
+function getTotalItems() {
+  let t = 0;
+  DEPTS.forEach(d => d.subcats.forEach(s => t += s.items.length));
+  return t;
+}
+
+function getDoneItems() {
+  return Object.values(state).filter(v => v === true).length;
+}
+
+function getDeptDone(deptId) {
+  const dept = DEPTS.find(d => d.id === deptId);
+  let total = 0, done = 0;
+  dept.subcats.forEach(s => {
+    s.items.forEach(item => {
+      total++;
+      const k = getKey(deptId, s.name, item.id, item.name);
+      if (state[k]) done++;
+    });
+  });
+  return { total, done };
+}
+
+function getSubcatDone(deptId, subcatName, items) {
+  let done = 0;
+  items.forEach(item => {
+    const k = getKey(deptId, subcatName, item.id, item.name);
+    if (state[k]) done++;
+  });
+  return done;
+}
+
+// ==================== DRAG & DROP ====================
+function setupDragAndDrop() {
+  const items = document.querySelectorAll('.item-chip');
+  const subcatHeaders = document.querySelectorAll('.subcat-header');
+  
+  items.forEach(item => {
+    item.setAttribute('draggable', 'true');
+    item.ondragstart = handleDragStart;
+    item.ondragend = handleDragEnd;
+  });
+  
+  subcatHeaders.forEach(header => {
+    header.ondragover = handleDragOver;
+    header.ondragleave = handleDragLeave;
+    header.ondrop = handleDrop;
+  });
+}
+
+function handleDragStart(e) {
+  const chip = e.target.closest('.item-chip');
+  if (!chip) return;
+  
+  dragSource = {
+    deptId: currentDept,
+    subcatName: chip.closest('.subcat-card').querySelector('.subcat-name').textContent,
+    itemName: chip.querySelector('.item-name').textContent,
+    itemId: chip.getAttribute('data-item-id') || 'N',
+    itemOrigin: parseInt(chip.getAttribute('data-origin') || '0'),
+    isNew: chip.getAttribute('data-new') === 'true',
+    isMove: chip.getAttribute('data-move') === 'true',
+    wasDone: chip.classList.contains('done')
+  };
+  
+  e.dataTransfer.setData('text/plain', JSON.stringify(dragSource));
+  e.dataTransfer.effectAllowed = 'move';
+  chip.classList.add('dragging');
+}
+
+function handleDragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  const header = e.target.closest('.subcat-header');
+  if (header) {
+    header.classList.add('drag-over');
+  }
+}
+
+function handleDragLeave(e) {
+  const header = e.target.closest('.subcat-header');
+  if (header) {
+    header.classList.remove('drag-over');
+  }
+}
+
+function handleDragEnd(e) {
+  const chip = e.target.closest('.item-chip');
+  if (chip) chip.classList.remove('dragging');
+  document.querySelectorAll('.subcat-header').forEach(h => h.classList.remove('drag-over'));
+  dragSource = null;
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  const targetHeader = e.target.closest('.subcat-header');
+  if (!targetHeader) return;
+  
+  targetHeader.classList.remove('drag-over');
+  
+  const targetSubcatName = targetHeader.querySelector('.subcat-name').textContent;
+  const targetSubcatCard = targetHeader.closest('.subcat-card');
+  const targetDeptId = currentDept;
+  
+  if (!dragSource) {
+    try {
+      const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+      dragSource = data;
+    } catch(err) { return; }
+  }
+  
+  if (!dragSource) return;
+  
+  // Check if dropping on same subcategory
+  if (dragSource.subcatName === targetSubcatName) {
+    showToast('Item já está nesta categoria');
+    return;
+  }
+  
+  // Find source subcategory and target subcategory
+  const sourceDept = DEPTS.find(d => d.id === dragSource.deptId);
+  const sourceSubcat = sourceDept?.subcats.find(s => s.name === dragSource.subcatName);
+  const targetDept = DEPTS.find(d => d.id === targetDeptId);
+  const targetSubcat = targetDept?.subcats.find(s => s.name === targetSubcatName);
+  
+  if (!sourceSubcat || !targetSubcat) return;
+  
+  // Find and remove item from source
+  const itemIndex = sourceSubcat.items.findIndex(item => item.name === dragSource.itemName);
+  if (itemIndex === -1) return;
+  
+  const movedItem = sourceSubcat.items[itemIndex];
+  sourceSubcat.items.splice(itemIndex, 1);
+  
+  // Add to target
+  targetSubcat.items.push(movedItem);
+  
+  // Preserve done state
+  const oldKey = getKey(dragSource.deptId, dragSource.subcatName, movedItem.id, movedItem.name);
+  const wasDone = state[oldKey];
+  if (wasDone) {
+    delete state[oldKey];
+  }
+  
+  // Save structure and state
+  saveDeptsStructure();
+  saveState();
+  
+  // Re-render
+  render();
+  showToast(`"${movedItem.name}" movido para ${targetSubcatName}`);
+}
+
+// ==================== RENDER ====================
+function renderSidebar() {
+  const nav = document.getElementById('dept-nav');
+  nav.innerHTML = DEPTS.map(d => {
+    const {total, done} = getDeptDone(d.id);
+    const isFull = done === total;
+    return `<button class="dept-btn ${currentDept === d.id ? 'active' : ''}" 
+      style="--accent:${d.color}" onclick="selectDept(${d.id})">
+      <div class="dept-dot" style="background:${d.color}"></div>
+      <div class="dept-name">${d.name}</div>
+      <div class="dept-progress ${isFull ? 'full' : ''}">${done}/${total}</div>
+    </button>`;
+  }).join('');
+}
+
+function renderHeader() {
+  const total = getTotalItems();
+  const done = getDoneItems();
+  const pct = total > 0 ? Math.round((done/total)*100) : 0;
+  document.getElementById('total-cats').textContent = total;
+  document.getElementById('done-cats').textContent = done;
+  document.getElementById('global-bar').style.width = pct + '%';
+  document.getElementById('global-pct').textContent = pct + '%';
+}
+
+function getOriginColor(origin) {
+  const map = {
+    123: '#f43f5e', 195: '#3b82f6', 691: '#10b981', 981: '#a855f7',
+    587: '#f97316', 9: '#ef4444', 7: '#f59e0b', 891: '#a855f7',
+    461: '#06b6d4', 109: '#06b6d4', 671: '#f97316'
+  };
+  return map[origin] || '#64748b';
+}
+
+function renderMain() {
+  const dept = DEPTS.find(d => d.id === currentDept);
+  const {total, done} = getDeptDone(currentDept);
+  const pct = total > 0 ? Math.round((done/total)*100) : 0;
+
+  let html = `
+    <div class="dept-header">
+      <div class="dept-icon" style="background:${dept.color}22">${dept.icon}</div>
+      <div class="dept-info">
+        <h1>${dept.name}</h1>
+        <p>${dept.desc} · IDs Tray: ${dept.trayIds.join(', ')}</p>
+      </div>
+      <div class="dept-stats">
+        <div class="dstat">
+          <div class="dstat-num" style="color:${dept.color}">${done}</div>
+          <div class="dstat-label">Criadas</div>
+        </div>
+        <div class="dstat">
+          <div class="dstat-num" style="color:#64748b">${total - done}</div>
+          <div class="dstat-label">Pendentes</div>
+        </div>
+        <div>
+          <div class="dept-progress-bar">
+            <div class="dept-progress-fill" style="width:${pct}%;background:${dept.color}"></div>
+          </div>
+          <div style="font-size:11px;color:${dept.color};text-align:right;margin-top:4px">${pct}%</div>
+        </div>
+      </div>
+    </div>
+    <div class="subcat-grid">`;
+
+  dept.subcats.forEach(subcat => {
+    const doneSub = getSubcatDone(currentDept, subcat.name, subcat.items);
+    const subPct = subcat.items.length > 0 ? Math.round((doneSub/subcat.items.length)*100) : 0;
+
+    let filteredItems = subcat.items.filter(item => {
+      const k = getKey(currentDept, subcat.name, item.id, item.name);
+      const isDone = !!state[k];
+      const matchSearch = !searchQuery || item.name.toLowerCase().includes(searchQuery.toLowerCase());
+      if (!matchSearch) return false;
+      if (currentFilter === 'done') return isDone;
+      if (currentFilter === 'pending') return !isDone;
+      if (currentFilter === 'move') return !!item.move;
+      return true;
+    });
+
+    if (filteredItems.length === 0 && searchQuery && currentFilter !== 'all') return;
+
+    const itemsHtml = filteredItems.map(item => {
+      const k = getKey(currentDept, subcat.name, item.id, item.name);
+      const isDone = !!state[k];
+      const originColor = getOriginColor(item.origin);
+      const isNew = item.new;
+      const isMove = item.move;
+
+      return `<div class="item-chip ${isDone ? 'done' : ''} ${isMove ? 'move-needed' : ''}"
+        data-item-id="${item.id}"
+        data-origin="${item.origin}"
+        data-new="${isNew || false}"
+        data-move="${isMove || false}"
+        data-item-name="${item.name}"
+        onclick="toggleItem('${k}', this)">
+        <div class="check-box"></div>
+        <div class="origin-dot" style="background:${originColor}" title="Origem: ${item.origin}"></div>
+        <div class="item-name">${item.name}</div>
+        ${isNew ? '<span style="font-size:9px;padding:1px 5px;background:rgba(16,185,129,.15);color:#6ee7b7;border-radius:100px;border:1px solid rgba(16,185,129,.25);flex-shrink:0">NOVO</span>' : ''}
+        ${isMove ? '<span class="move-badge">MOVER</span>' : ''}
+      </div>`;
+    }).join('');
+
+    html += `
+      <div class="subcat-card" id="sub-${currentDept}-${subcat.name.replace(/\s/g,'_')}">
+        <div class="subcat-header" onclick="toggleSubcat(this)">
+          <div class="subcat-accent" style="background:${dept.color}"></div>
+          <div class="subcat-name">${subcat.name}</div>
+          <div class="subcat-count">${subcat.items.length} categorias</div>
+          <div class="subcat-done-count">${doneSub > 0 ? `✓ ${doneSub}` : ''}</div>
+          <div class="subcat-mini-progress">
+            <div class="subcat-mini-fill" style="width:${subPct}%;background:${dept.color}"></div>
+          </div>
+          <div class="subcat-toggle">▼</div>
+        </div>
+        <div class="items-grid">${itemsHtml || '<div style="color:#475569;font-size:12px;padding:4px">Nenhum resultado</div>'}</div>
+      </div>`;
+  });
+
+  html += '</div>';
+  document.getElementById('main-content').innerHTML = html;
+  
+  // Setup drag and drop after rendering
+  setTimeout(setupDragAndDrop, 50);
+}
+
+function render() {
+  renderSidebar();
+  renderMain();
+  renderHeader();
+}
+
+// ==================== INTERACTIONS ====================
+function toggleItem(key, el) {
+  state[key] = !state[key];
+  saveState();
+  el.classList.toggle('done', state[key]);
+  renderHeader();
+  renderSidebar();
+  
+  const subCard = el.closest('.subcat-card');
+  if (subCard) {
+    const allChips = subCard.querySelectorAll('.item-chip');
+    const doneChips = subCard.querySelectorAll('.item-chip.done');
+    const fill = subCard.querySelector('.subcat-mini-fill');
+    const doneCount = subCard.querySelector('.subcat-done-count');
+    if (fill && allChips.length) fill.style.width = Math.round((doneChips.length/allChips.length)*100) + '%';
+    if (doneCount) doneCount.textContent = doneChips.length > 0 ? `✓ ${doneChips.length}` : '';
+  }
+  showToast(state[key] ? '✓ Categoria marcada como criada!' : 'Desmarcado');
+}
+
+function toggleSubcat(header) {
+  const card = header.closest('.subcat-card');
+  card.classList.toggle('collapsed');
+  const toggle = header.querySelector('.subcat-toggle');
+  toggle.textContent = card.classList.contains('collapsed') ? '▶' : '▼';
+}
+
+function selectDept(id) {
+  currentDept = id;
+  render();
+  document.getElementById('main-content').scrollTop = 0;
+}
+
+function setFilter(filter, el) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderMain();
+  setTimeout(setupDragAndDrop, 50);
+}
+
+function filterItems(query) {
+  searchQuery = query;
+  renderMain();
+  setTimeout(setupDragAndDrop, 50);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function resetAll() {
+  if (!confirm('Reiniciar todo o progresso? Esta ação não pode ser desfeita.')) return;
+  state = {};
+  localStorage.removeItem('taxonomia_pc_drag_v1');
+  localStorage.removeItem('taxonomia_depts_structure_v1');
+  location.reload();
+}
+
+function downloadPage() {
+  const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  const blob = new Blob([html], {type: 'text/html;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'taxonomia-papel-companhia-dragdrop.html';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Download iniciado!');
+}
+
+// ==================== INIT ====================
+loadDeptsStructure();
+loadState();
+render();
+</script>
+</body>
+</html>
